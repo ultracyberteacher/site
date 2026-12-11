@@ -1,0 +1,63 @@
+{
+  "site": {
+    "name": "",
+    "bio": "",
+    "email": "",
+    "link": "",
+    "linkLabel": "@ultracyberteacher"
+  },
+
+  "announcements": [
+    {
+      "date": "2026-12-11",
+      "title": "Welcome to the new course site",
+      "body": "Everything for each class now lives on its own course page. Bookmark yours!",
+      "course": ""
+    }
+  ],
+
+  "courses": [
+    {
+      "id": "cyber-1",
+      "name": "Cybersecurity I",
+      "short": "Cyber I",
+      "blurb": "Foundations of cybersecurity: threats, defenses, digital citizenship and safe computing habits.",
+      "materials": [
+        {
+          "unit": "Getting started",
+          "type": "note",
+          "title": "Welcome to Cyber I",
+          "note": "Course materials will be posted here, organized by unit."
+        }
+      ]
+    },
+    {
+      "id": "cyber-2",
+      "name": "Cybersecurity II",
+      "short": "Cyber II",
+      "blurb": "Hands-on defense: operating system hardening, Linux, network security and incident response.",
+      "materials": []
+    },
+    {
+      "id": "advanced-studies",
+      "name": "Advanced Studies",
+      "short": "Adv. Studies",
+      "blurb": "Independent and project-based work in cybersecurity for advanced students.",
+      "materials": []
+    },
+    {
+      "id": "ap-networking",
+      "name": "AP Networking",
+      "short": "AP Net",
+      "blurb": "How networks work: protocols, addressing, routing, switching and troubleshooting.",
+      "materials": []
+    },
+    {
+      "id": "ap-cyber",
+      "name": "AP Cybersecurity",
+      "short": "AP Cyber",
+      "blurb": "College-level cybersecurity: risk, cryptography, secure systems and exam preparation.",
+      "materials": []
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>UltraCyberTeacher</title>
+<meta name="description" content="Cybersecurity and networking course materials for students, families and fellow teachers.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top band"><div class="wrap bar">
+  <a class="brand" href="#"><img src="logo.svg" width="28" height="28" alt=""><span>Ultra<b>Cyber</b>Teacher</span></a>
+  <nav><a href="#courses">Courses</a><a href="#news">Announcements</a><a href="#about">About</a></nav>
+</div></header>
+
+<main id="app">
+  <section class="hero band"><div class="wrap">
+    <h1>UltraCyberTeacher</h1>
+    <p>Loading courses…</p>
+  </div></section>
+</main>
+
+<footer class="band"><div class="wrap">UltraCyberTeacher · Course materials for students, families and fellow teachers</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Allow full web links (https://) or files uploaded to this site's "files" folder.
+const safeUrl=u=>{u=String(u||'').trim();return /^https:\/\//i.test(u)||/^files\//i.test(u)?u:''};
+let C={site:{},announcements:[],courses:[]};
+const ICON={
+ link:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>',
+ file:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/></svg>',
+ video:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>',
+ note:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 6h14M5 11h14M5 16h9"/></svg>'};
+const parseDate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||''));return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const fmt=s=>{const d=parseDate(s);return d?d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):''};
+const course=id=>C.courses.find(c=>c.id===id);
+const route=()=>{const h=location.hash.slice(1);return h.startsWith('course-')?{c:h.slice(7)}:{sec:h}};
+const mats=c=>Array.isArray(c.materials)?c.materials:[];
+
+function render(){
+  const r=route();
+  $('#app').innerHTML=r.c?courseView(r.c):homeView();
+  document.title=r.c&&course(r.c)?course(r.c).name+' · UltraCyberTeacher':'UltraCyberTeacher';
+  drawFig();
+}
+
+function homeView(){
+  const cards=C.courses.map(c=>{const n=mats(c).length;
+    return `<a class="card" href="#course-${esc(c.id)}"><span class="k">${esc(c.short||'Course')}</span><h3>${esc(c.name)}</h3><p>${esc(c.blurb||'')}</p><span class="meta">${n} item${n===1?'':'s'}</span></a>`}).join('');
+  const posts=[...C.announcements].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,6);
+  return `<section class="hero band"><div class="wrap">
+    <h1>UltraCyberTeacher</h1>
+    <p>Cybersecurity and networking courses. Pick a course to find every lesson, link and file for it, organized by unit.</p>
+  </div><div class="fig" id="fig" aria-label="Course map: each station on the trail is a course"></div></section>
+  <section class="band" id="courses"><div class="wrap">
+    <h2>Courses</h2>
+    ${C.courses.length?`<div class="grid">${cards}</div>`:'<div class="empty">Courses are on their way.</div>'}
+  </div></section>
+  <section class="band" style="padding-top:0"><div class="wrap split">
+    <div id="news"><h2 style="margin-bottom:6px">Announcements</h2>
+      ${posts.length?posts.map(postHTML).join(''):'<div class="empty" style="margin-top:12px">No announcements right now.</div>'}</div>
+    <div id="about">${aboutHTML()}</div>
+  </div></section>`;
+}
+
+function postHTML(p){
+  const c=p.course&&course(p.course);
+  return `<article class="post"><div class="d">${fmt(p.date)}${c?`<a class="tag" href="#course-${esc(c.id)}">${esc(c.short||c.name)}</a>`:''}</div><h3>${esc(p.title)}</h3>${p.body?`<p>${esc(p.body)}</p>`:''}</article>`;
+}
+
+function aboutHTML(){
+  const a=C.site||{};const link=safeUrl(a.link);
+  const has=a.name||a.bio||a.email;
+  return `<div class="about"><h2 style="margin-bottom:6px">About</h2>
+   ${has?`${a.name?`<h3 style="font-size:20px">${esc(a.name)}</h3>`:''}${a.bio?`<p>${esc(a.bio)}</p>`:''}${a.email?`<p><strong>Email:</strong> <a href="mailto:${esc(a.email)}">${esc(a.email)}</a></p>`:''}${link?`<p><a href="${esc(link)}">${esc(a.linkLabel||link)}</a></p>`:''}`
+   :'<p class="note">Contact details coming soon.</p>'}</div>`;
+}
+
+function courseView(id){
+  const c=course(id);
+  if(!c)return `<section class="chead band"><div class="wrap"><a class="crumb" href="#">← All courses</a><h1>Course not found</h1><p>It may have been renamed or removed.</p></div></section>`;
+  const units=[];mats(c).forEach(i=>{const u=String(i.unit||'General').trim()||'General';let g=units.find(x=>x.name===u);if(!g)units.push(g={name:u,items:[]});g.items.push(i)});
+  const n=mats(c).length;
+  const posts=C.announcements.filter(p=>p.course===id).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,4);
+  return `<section class="chead band"><div class="wrap"><a class="crumb" href="#">← All courses</a><h1>${esc(c.name)}</h1>${c.blurb?`<p>${esc(c.blurb)}</p>`:''}<span class="crumb">${n} item${n===1?'':'s'} in ${units.length} unit${units.length===1?'':'s'}</span></div></section>
+  <section class="band"><div class="wrap split">
+   <div>${units.length?units.map(u=>`<div class="unit"><h3>${esc(u.name)}</h3>${u.items.map(itemHTML).join('')}</div>`).join(''):'<div class="empty">Materials for this course will appear here.</div>'}</div>
+   <aside><h2>Announcements</h2>${posts.length?posts.map(postHTML).join(''):'<p class="note">No announcements for this course.</p>'}</aside>
+  </div></section>`;
+}
+
+function itemHTML(i){
+  const href=safeUrl(i.url);const type=ICON[i.type]?i.type:(href?'link':'note');
+  const title=href?`<a class="t" href="${esc(href)}" target="_blank" rel="noopener">${esc(i.title)}</a>`:`<div class="t">${esc(i.title)}</div>`;
+  return `<div class="item"><div class="ico" aria-hidden="true">${ICON[type]}</div><div>${title}${i.note?`<p class="n">${esc(i.note)}</p>`:''}</div><div></div></div>`;
+}
+
+/* ---------- the trail map ---------- */
+let ro=null;
+function drawFig(){const el=$('#fig');if(ro){ro.disconnect();ro=null}if(!el)return;ro=new ResizeObserver(()=>paint(el));ro.observe(el);paint(el)}
+function paint(el){
+  if(!el.isConnected)return;const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+  const cs=C.courses;const n=Math.max(cs.length,1);
+  const padX=Math.max(20,W*.05),top=56,base=H;
+  let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+  const stx=i=>padX+(W-2*padX)*(n===1?.5:i/(n-1));
+  const sty=i=>base-(H-top-10)*(.22+.7*(n===1?.5:i/(n-1)));
+  const pts=[];const steps=Math.round(W/9);
+  for(let k=0;k<=steps;k++){const x=k/steps*W;let f=(x-padX)/(W-2*padX)*(n-1);f=Math.max(0,Math.min(n-1,f));const i0=Math.floor(f),t=f-i0,i1=Math.min(n-1,i0+1);
+    const yy=sty(i0)*(1-t)+sty(i1)*t;const bump=Math.sin(t*Math.PI)*(14+rnd()*16)*(n>1?1:0);pts.push([x,yy-bump+(rnd()-.5)*6])}
+  const line='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
+  const area=line+` L${W} ${H} L0 ${H} Z`;
+  let ridge='M0 '+H;for(let x=0;x<=W;x+=W/14)ridge+=` L${x.toFixed(0)} ${(H*.45+rnd()*H*.3).toFixed(0)}`;ridge+=` L${W} ${H} Z`;
+  const narrow=W<640;
+  const st=cs.map((c,i)=>{const x=stx(i);const y=pts[Math.max(0,Math.min(steps,Math.round(x/W*steps)))][1];
+    const lab=esc(narrow?(c.short||c.name):c.name);const anchor=i===0&&n>1?'start':i===n-1&&n>1?'end':'middle';
+    return `<a href="#course-${esc(c.id)}"><title>${esc(c.name)}</title><line x1="${x}" y1="${y}" x2="${x}" y2="${y-30}" stroke="#eef7f2" stroke-opacity=".5" stroke-dasharray="2 3"/><circle cx="${x}" cy="${y}" r="${narrow?7:9}" fill="#ff5a1f" stroke="#0b3d2e" stroke-width="3"/><text x="${x}" y="${y-36}" text-anchor="${anchor}" fill="#eef7f2" font-size="${narrow?13:15}" font-weight="700">${lab}</text><text x="${x}" y="${y-36-(narrow?15:18)}" text-anchor="${anchor}" fill="#c6f432" font-size="12" font-weight="600">Station ${i+1}</text></a>`}).join('');
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img"><path d="${ridge}" fill="#ffffff" fill-opacity=".06"/><path d="${area}" fill="var(--pine2)"/><path d="${line}" fill="none" stroke="#ff5a1f" stroke-width="3" stroke-linejoin="round"/>${st}</svg>`;
+}
+
+/* ---------- load content.json ---------- */
+function showError(msg){$('#app').innerHTML=`<section class="band"><div class="wrap"><h2>Something needs fixing</h2><div class="empty" style="color:var(--ink)">${esc(msg)}</div></div></section>`}
+fetch('content.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('Could not find content.json next to index.html.');return r.text()}).then(txt=>{
+  try{C=JSON.parse(txt)}catch(e){
+    const m=/position (\d+)/.exec(e.message);let where='';
+    if(m){const line=txt.slice(0,+m[1]).split('\n').length;where=` The problem is on or just before line ${line}.`}
+    throw new Error('content.json has a typo, usually a missing or extra comma or quote mark.'+where+' Open the file on GitHub, fix it and commit again.')}
+  C.site=C.site||{};C.announcements=Array.isArray(C.announcements)?C.announcements:[];C.courses=Array.isArray(C.courses)?C.courses:[];
+  render();addEventListener('hashchange',()=>{render();const r=route();if(r.c||!r.sec)scrollTo(0,0);else document.getElementById(r.sec)?.scrollIntoView()});
+}).catch(e=>showError(location.protocol==='file:'?'This page needs to be opened from your GitHub Pages address, not as a file on your computer.':e.message));
+}
+</script>
+</body>
+</html>
