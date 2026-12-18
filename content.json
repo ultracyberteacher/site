@@ -45,6 +45,7 @@
       "name": "Advanced Studies",
       "short": "Adv. Studies",
       "blurb": "Independent and project-based work in cybersecurity for advanced students.",
+      "site": "https://sites.google.com/view/ultracyberteacher/cybersecurity-as",
       "materials": []
     },
     {
@@ -52,6 +53,7 @@
       "name": "AP Networking",
       "short": "AP Net",
       "blurb": "How networks work: protocols, addressing, routing, switching and troubleshooting.",
+      "site": "https://sites.google.com/view/ultracyberteacher/ap-networking",
       "materials": []
     },
     {
@@ -59,6 +61,7 @@
       "name": "AP Cybersecurity",
       "short": "AP Cyber",
       "blurb": "College-level cybersecurity: risk, cryptography, secure systems and exam preparation.",
+      "site": "https://sites.google.com/view/ultracyberteacher/ap-cybersecurity",
       "materials": []
     }
   ]
